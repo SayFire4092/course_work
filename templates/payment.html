@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Оформление и оплата абонемента — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow p-4">
+            <div class="text-center mb-4">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-credit-card-2-front-fill"></i></div>
+                <h3 class="fw-bold">Оформление абонемента</h3>
+                <p class="text-muted small">Серверная валидация стоимости (Anti-Price Tampering) и криптографическая фиксация платежа</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('buy_subscription') }}" id="paymentForm">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.child_id.label.text }} *</label>
+                    {{ form.child_id(class="form-select", id="selectChild") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.club_id.label.text }} *</label>
+                    {{ form.club_id(class="form-select", id="selectClub") }}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">{{ form.total_lessons.label.text }} *</label>
+                    {{ form.total_lessons(class="form-select", id="selectLessons") }}
+                </div>
+
+                <!-- Скрытое поле с ценой для проверки на сервере -->
+                {{ form.expected_price(id="expectedPriceInput", type="hidden") }}
+
+                <!-- Блок расчета стоимости -->
+                <div class="p-3 bg-light rounded-3 border mb-4 text-center">
+                    <small class="text-muted d-block mb-1">Итоговая стоимость к оплате:</small>
+                    <h2 class="fw-bold text-primary mb-0" id="displayPrice">-- ₽</h2>
+                    <small class="text-success fw-bold d-block mt-1" id="discountNote"></small>
+                </div>
+
+                <div class="d-grid mb-3">
+                    {{ form.submit(class="btn btn-success btn-lg fw-bold") }}
+                </div>
+
+                <div class="text-center">
+                    <a href="{{ url_for('subscriptions') }}" class="btn btn-link text-muted">&larr; Вернуться к абонементам</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var clubsPrices = {
+        {% for club in clubs %}
+        "{{ club.id }}": {{ club.price_per_lesson }},
+        {% endfor %}
+    };
+
+    var selectClub = document.getElementById("selectClub");
+    var selectLessons = document.getElementById("selectLessons");
+    var displayPrice = document.getElementById("displayPrice");
+    var priceInput = document.getElementById("expectedPriceInput");
+    var discountNote = document.getElementById("discountNote");
+
+    function calculatePrice() {
+        var clubId = selectClub.value;
+        var lessons = parseInt(selectLessons.value, 10);
+        var basePricePerLesson = clubsPrices[clubId] || 700.0;
+
+        var baseTotal = basePricePerLesson * lessons;
+        var discount = 0.0;
+        if (lessons === 8) discount = 0.05;
+        else if (lessons === 16) discount = 0.10;
+
+        var finalCost = Math.round(baseTotal * (1.0 - discount) * 100) / 100;
+
+        displayPrice.textContent = finalCost + " ₽";
+        priceInput.value = finalCost;
+
+        if (discount > 0) {
+            discountNote.textContent = "Применена скидка " + (discount * 100) + "%!";
+        } else {
+            discountNote.textContent = "";
+        }
+    }
+
+    selectClub.addEventListener("change", calculatePrice);
+    selectLessons.addEventListener("change", calculatePrice);
+    calculatePrice();
+});
+</script>
+{% endblock %}

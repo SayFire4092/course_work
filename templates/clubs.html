@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Кружки и секции — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Кружки и развивающие секции</h2>
+        <p class="text-muted small mb-0">Выберите подходящее направление для гармоничного развития вашего ребенка</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.role == 'parent' %}
+    <a href="{{ url_for('booking') }}" class="btn btn-warning fw-bold text-dark shadow-sm">
+        <i class="bi bi-calendar-plus"></i> Записать ребенка
+    </a>
+    {% endif %}
+</div>
+
+<!-- Фильтры по категориям -->
+<div class="mb-4 d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('clubs') }}" class="btn btn-sm {% if not current_category %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+        Все направления
+    </a>
+    {% for cat in categories %}
+    <a href="{{ url_for('clubs', category=cat) }}" class="btn btn-sm {% if current_category == cat %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+        {{ cat }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Сетка карточек кружков -->
+<div class="row g-4">
+    {% for club in clubs %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm card-hover">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary-subtle text-primary">{{ club.category }}</span>
+                    <span class="badge bg-light text-dark border">{{ club.age_range }}</span>
+                </div>
+                <h5 class="card-title fw-bold">{{ club.name }}</h5>
+                <p class="card-text text-muted small flex-grow-1">{{ club.description }}</p>
+
+                <div class="bg-light p-2 rounded-2 mb-3 small">
+                    <div class="d-flex justify-content-between text-muted mb-1">
+                        <span><i class="bi bi-clock"></i> Расписание:</span>
+                        <strong class="text-dark">{{ club.schedule_info }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted">
+                        <span><i class="bi bi-person-workspace"></i> Преподаватель:</span>
+                        <strong class="text-dark">{{ club.teacher.full_name if club.teacher else 'Не назначен' }}</strong>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <div>
+                        <span class="fs-5 fw-bold text-primary">{{ int(club.price_per_lesson) }} ₽</span>
+                        <small class="text-muted">/ занятие</small>
+                    </div>
+                    <a href="{{ url_for('club_detail', club_id=club.id) }}" class="btn btn-outline-primary btn-sm">
+                        Подробнее &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

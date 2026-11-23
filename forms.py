@@ -1,0 +1,129 @@
+from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed
+from wtforms import (
+    StringField, PasswordField, SubmitField, TextAreaField,
+    SelectField, FloatField, IntegerField, BooleanField, DateField
+)
+from wtforms.validators import DataRequired, Email, Length, EqualTo, NumberRange, Optional
+
+
+class LoginForm(FlaskForm):
+    """Форма авторизации пользователей."""
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Пароль', validators=[DataRequired()])
+    submit = SubmitField('Войти')
+
+
+class RegisterForm(FlaskForm):
+    """Форма регистрации нового родителя."""
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=120)])
+    full_name = StringField('ФИО родителя / законного представителя', validators=[DataRequired(), Length(min=2, max=120)])
+    phone = StringField('Контактный телефон', validators=[DataRequired(), Length(min=7, max=30)])
+    emergency_phone = StringField('Экстренный телефон (дополнительный)', validators=[Optional(), Length(max=30)])
+    password = PasswordField('Пароль', validators=[DataRequired(), Length(min=6, message='Минимум 6 символов')])
+    confirm_password = PasswordField('Повторите пароль', validators=[DataRequired(), EqualTo('password', message='Пароли должны совпадать')])
+    submit = SubmitField('Зарегистрироваться')
+
+
+class ProfileEditForm(FlaskForm):
+    """Форма редактирования персональных данных родителя в личном кабинете."""
+    full_name = StringField('ФИО родителя', validators=[DataRequired(), Length(min=2, max=120)])
+    phone = StringField('Основной телефон', validators=[DataRequired(), Length(min=7, max=30)])
+    emergency_phone = StringField('Экстренный телефон', validators=[Optional(), Length(max=30)])
+    submit = SubmitField('Сохранить изменения')
+
+
+class PasswordChangeForm(FlaskForm):
+    """Форма смены собственного пароля."""
+    current_password = PasswordField('Текущий пароль', validators=[DataRequired()])
+    new_password = PasswordField('Новый пароль', validators=[DataRequired(), Length(min=6)])
+    confirm_password = PasswordField('Подтвердите пароль', validators=[DataRequired(), EqualTo('new_password')])
+    submit = SubmitField('Обновить пароль')
+
+
+class ChildForm(FlaskForm):
+    """Форма добавления / редактирования ребенка."""
+    first_name = StringField('Имя ребенка', validators=[DataRequired(), Length(min=2, max=64)])
+    birth_date = DateField('Дата рождения', validators=[DataRequired()])
+    notes = TextAreaField('Особенности здоровья, аллергии, увлечения', validators=[Optional(), Length(max=500)])
+    photo = FileField('Фотография ребенка (хранится в защищенном хранилище)', validators=[
+        FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Разрешены только изображения JPG/PNG/WEBP!')
+    ])
+    submit = SubmitField('Сохранить ребенка')
+
+
+class ClubForm(FlaskForm):
+    """Форма управления кружком (для администратора)."""
+    name = StringField('Название кружка', validators=[DataRequired(), Length(max=120)])
+    category = SelectField('Направление', choices=[
+        ('Робототехника', 'Робототехника и программирование'),
+        ('Творчество', 'ИЗО, лепка и прикладное творчество'),
+        ('Интеллект', 'Шахматы, логика и математика'),
+        ('Раннее развитие', 'Раннее развитие и подготовка к школе'),
+        ('Спорт', 'ЛФК и гимнастика для детей')
+    ], validators=[DataRequired()])
+    description = TextAreaField('Подробное описание кружка', validators=[DataRequired()])
+    age_range = StringField('Возрастная группа (например: 5-8 лет)', validators=[DataRequired(), Length(max=32)])
+    price_per_lesson = FloatField('Стоимость одного занятия (руб.)', validators=[DataRequired(), NumberRange(min=100.0, max=10000.0)])
+    schedule_info = StringField('Расписание (например: Пн, Ср 16:00)', validators=[DataRequired(), Length(max=120)])
+    max_capacity = IntegerField('Вместимость группы (детей)', validators=[DataRequired(), NumberRange(min=3, max=30)], default=10)
+    teacher_id = SelectField('Назначенный преподаватель', coerce=int, validators=[Optional()])
+    submit = SubmitField('Сохранить кружок')
+
+
+class SubscriptionBuyForm(FlaskForm):
+    """Форма покупки абонемента с защитой от Price Tampering."""
+    child_id = SelectField('Ребенок', coerce=int, validators=[DataRequired()])
+    club_id = SelectField('Кружок', coerce=int, validators=[DataRequired()])
+    total_lessons = SelectField('Пакет занятий', choices=[
+        (4, '4 занятия (мини)'),
+        (8, '8 занятий (стандарт на месяц)'),
+        (16, '16 занятий (интенсив на 2 месяца)')
+    ], coerce=int, validators=[DataRequired()])
+    expected_price = FloatField('Цена (скрытая сверка)', validators=[DataRequired()])
+    submit = SubmitField('Перейти к безопасной оплате')
+
+
+class BookingLessonForm(FlaskForm):
+    """Форма записи ребенка на конкретное занятие кружка."""
+    child_id = SelectField('Выберите ребенка', coerce=int, validators=[DataRequired()])
+    club_id = SelectField('Выберите кружок', coerce=int, validators=[DataRequired()])
+    subscription_id = SelectField('Использовать абонемент', coerce=int, validators=[Optional()])
+    lesson_date = DateField('Дата занятия (строго 2026 год)', validators=[DataRequired()])
+    time_slot = SelectField('Время занятия', choices=[
+        ('10:00', '10:00 - 11:00'),
+        ('12:00', '12:00 - 13:00'),
+        ('15:00', '15:00 - 16:00'),
+        ('16:30', '16:30 - 17:30'),
+        ('18:00', '18:00 - 19:00')
+    ], validators=[DataRequired()])
+    submit = SubmitField('Записаться на занятие')
+
+
+class CraftUploadForm(FlaskForm):
+    """Форма загрузки поделки в галерею с контролем согласия на публикацию."""
+    child_id = SelectField('Ребенок-автор', coerce=int, validators=[DataRequired()])
+    club_id = SelectField('Кружок / мастерская', coerce=int, validators=[DataRequired()])
+    title = StringField('Название поделки / проекта', validators=[DataRequired(), Length(min=2, max=120)])
+    description = TextAreaField('Описание (материалы, замысел)', validators=[Optional(), Length(max=1000)])
+    image = FileField('Фотография поделки', validators=[
+        DataRequired(),
+        FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Только графические файлы (JPG, PNG, WEBP)!')
+    ])
+    is_public_consent = BooleanField('Разрешить отображение в общей открытой галерее центра')
+    submit = SubmitField('Опубликовать поделку')
+
+
+class ReviewForm(FlaskForm):
+    """Форма отзыва о кружке (защита от Stored XSS через bleach)."""
+    club_id = SelectField('Кружок', coerce=int, validators=[DataRequired()])
+    rating = SelectField('Оценка (от 1 до 5)', choices=[(5, '⭐⭐⭐⭐⭐ Отлично'), (4, '⭐⭐⭐⭐ Хорошо'), (3, '⭐⭐⭐ Удовлетворительно'), (2, '⭐⭐ Плохо'), (1, '⭐ Ужасно')], coerce=int, validators=[DataRequired()])
+    comment = TextAreaField('Ваш отзыв', validators=[DataRequired(), Length(min=5, max=1000)])
+    submit = SubmitField('Оставить отзыв')
+
+
+class AdminResetPasswordForm(FlaskForm):
+    """Форма принудительного сброса пароля пользователя администратором."""
+    new_password = PasswordField('Новый пароль', validators=[DataRequired(), Length(min=6)])
+    confirm_password = PasswordField('Повторите новый пароль', validators=[DataRequired(), EqualTo('new_password')])
+    submit = SubmitField('Сбросить пароль')

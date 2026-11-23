@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация родителя — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow p-4">
+            <div class="text-center mb-4">
+                <div class="display-6 text-success mb-2"><i class="bi bi-person-plus-fill"></i></div>
+                <h3 class="fw-bold">Регистрация родителя</h3>
+                <p class="text-muted small">Все контактные данные шифруются по стандарту 152-ФЗ алгоритмом Fernet (AES-128-CBC)</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.email.label.text }} <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        {{ form.email(class="form-control", placeholder="parent@mail.ru") }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.full_name.label.text }} <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        {{ form.full_name(class="form-control", placeholder="Иванова Анна Сергеевна") }}
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.phone.label.text }} <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            {{ form.phone(class="form-control", placeholder="+7 (999) 000-00-00") }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.emergency_phone.label.text }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone-plus"></i></span>
+                            {{ form.emergency_phone(class="form-control", placeholder="+7 (999) 111-11-11") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.password.label.text }} <span class="text-danger">*</span></label>
+                        {{ form.password(class="form-control", placeholder="Минимум 6 символов") }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{ form.confirm_password.label.text }} <span class="text-danger">*</span></label>
+                        {{ form.confirm_password(class="form-control", placeholder="Повтор пароля") }}
+                    </div>
+                </div>
+
+                <div class="d-grid mb-3">
+                    {{ form.submit(class="btn btn-primary btn-lg fw-bold") }}
+                </div>
+
+                <div class="text-center">
+                    <small class="text-muted">Уже зарегистрированы? <a href="{{ url_for('login') }}" class="fw-bold text-primary">Войти</a></small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

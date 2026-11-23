@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Абонементы — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Абонементы на развивающие программы</h2>
+        <p class="text-muted small mb-0">Выгодные пакетные предложения со скидкой до 10% и гарантией бронирования места</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.role == 'parent' %}
+    <a href="{{ url_for('buy_subscription') }}" class="btn btn-primary fw-bold">
+        <i class="bi bi-cart-plus"></i> Оформить новый абонемент
+    </a>
+    {% endif %}
+</div>
+
+<!-- Мои активные абонементы (если пользователь авторизован) -->
+{% if current_user.is_authenticated and current_user.role == 'parent' and subscriptions %}
+<div class="card border-0 shadow-sm p-4 mb-5">
+    <h5 class="fw-bold mb-3"><i class="bi bi-wallet2 text-primary"></i> Мои оформленные абонементы</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>№</th>
+                    <th>Кружок</th>
+                    <th>Ребенок</th>
+                    <th>Остаток занятий</th>
+                    <th>Стоимость</th>
+                    <th>Дата покупки</th>
+                    <th>Срок действия</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td><strong>#{{ sub.id }}</strong></td>
+                    <td class="fw-bold">{{ sub.club.name }}</td>
+                    <td>{{ sub.child.first_name }}</td>
+                    <td>
+                        <span class="badge bg-primary fs-6">{{ sub.remaining_lessons }}</span> / {{ sub.total_lessons }}
+                    </td>
+                    <td>{{ int(sub.price) }} ₽</td>
+                    <td>{{ sub.purchased_at.strftime('%d.%m.%2026') }}</td>
+                    <td>до {{ sub.expires_at.strftime('%d.%m.%2026') }}</td>
+                    <td>
+                        {% if sub.is_active and sub.remaining_lessons > 0 %}
+                        <span class="badge bg-success">Активен</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Завершен</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Тарифная сетка по кружкам -->
+<h4 class="fw-bold mb-3">Доступные тарифные пакеты 2026 года</h4>
+<div class="row g-4">
+    {% for club in clubs %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm card-hover p-3">
+            <div class="card-body d-flex flex-column">
+                <span class="badge bg-primary-subtle text-primary align-self-start mb-2">{{ club.category }}</span>
+                <h5 class="card-title fw-bold mb-2">{{ club.name }}</h5>
+                <p class="text-muted small flex-grow-1">{{ club.description[:90] }}...</p>
+
+                <div class="border-top pt-3 mt-2">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small">4 занятия (мини):</span>
+                        <strong class="text-dark">{{ int(club.price_per_lesson * 4) }} ₽</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small">8 занятий (-5%):</span>
+                        <strong class="text-primary">{{ int(club.price_per_lesson * 8 * 0.95) }} ₽</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="small">16 занятий (-10%):</span>
+                        <strong class="text-success">{{ int(club.price_per_lesson * 16 * 0.90) }} ₽</strong>
+                    </div>
+                </div>
+
+                {% if current_user.is_authenticated and current_user.role == 'parent' %}
+                <a href="{{ url_for('buy_subscription') }}" class="btn btn-outline-primary btn-sm w-100 fw-bold">
+                    Выбрать абонемент
+                </a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-sm w-100">
+                    Войти для оформления
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

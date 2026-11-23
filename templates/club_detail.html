@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ club.name }} — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('clubs') }}">Кружки</a></li>
+        <li class="breadcrumb-item active">{{ club.name }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge bg-primary fs-6">{{ club.category }}</span>
+                <span class="badge bg-secondary fs-6">{{ club.age_range }}</span>
+            </div>
+            <h2 class="fw-bold mb-3">{{ club.name }}</h2>
+            <p class="lead text-muted">{{ club.description }}</p>
+
+            <div class="row g-3 my-3">
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-3 text-center">
+                        <small class="text-muted d-block">Стоимость занятия</small>
+                        <h4 class="fw-bold text-primary mb-0">{{ int(club.price_per_lesson) }} ₽</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-3 text-center">
+                        <small class="text-muted d-block">Расписание</small>
+                        <h6 class="fw-bold text-dark mb-0 mt-1">{{ club.schedule_info }}</h6>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded-3 text-center">
+                        <small class="text-muted d-block">Вместимость группы</small>
+                        <h4 class="fw-bold text-dark mb-0">до {{ club.max_capacity }} детей</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о преподавателе -->
+            {% if club.teacher %}
+            <div class="p-3 border rounded-3 bg-light d-flex align-items-center gap-3 mt-3">
+                <div class="display-6 text-primary"><i class="bi bi-person-video3"></i></div>
+                <div>
+                    <small class="text-muted d-block">Ведущий педагог</small>
+                    <h5 class="fw-bold mb-1">{{ club.teacher.full_name }}</h5>
+                    {% if club.teacher.teacher_profile %}
+                    <p class="small text-muted mb-0">{{ club.teacher.teacher_profile.specialization }} (Стаж: {{ club.teacher.teacher_profile.experience_years }} лет)</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Поделки воспитанников кружка -->
+        {% if public_crafts %}
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-palette text-primary"></i> Работы учеников этого кружка</h5>
+            <div class="row g-3">
+                {% for craft in public_crafts %}
+                <div class="col-md-3 col-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <img src="{{ url_for('serve_craft_media', craft_id=craft.id) }}" class="card-img-top craft-card-img" style="height: 140px;" alt="{{ craft.title }}">
+                        <div class="card-body p-2 text-center">
+                            <small class="fw-bold text-truncate d-block">{{ craft.title }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Отзывы о кружке -->
+        <div class="card border-0 shadow-sm p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-star-fill text-warning"></i> Отзывы родителей</h5>
+                <a href="{{ url_for('reviews') }}" class="btn btn-outline-secondary btn-sm">Все отзывы</a>
+            </div>
+
+            {% if reviews %}
+            <div class="list-group list-group-flush">
+                {% for rev in reviews %}
+                <div class="list-group-item px-0">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-warning">
+                            {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                        </span>
+                        <small class="text-muted">{{ rev.created_at.strftime('%d.%m.%2026') }}</small>
+                    </div>
+                    <p class="mb-1 text-dark">{{ rev.comment }}</p>
+                    <small class="text-muted fw-bold">{{ rev.parent.full_name }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">Отзывов об этом кружке пока нет. Вы можете стать первым!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Правая колонка: Запись и покупка абонемента -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow p-4 sticky-top" style="top: 90px;">
+            <h5 class="fw-bold mb-3">Записаться на занятия</h5>
+            <p class="text-muted small">Вы можете купить абонемент со скидкой или записаться на разовое посещение.</p>
+
+            <div class="d-grid gap-2 mb-4">
+                {% if current_user.is_authenticated and current_user.role == 'parent' %}
+                <a href="{{ url_for('booking') }}" class="btn btn-warning btn-lg fw-bold text-dark shadow-sm">
+                    <i class="bi bi-calendar-check"></i> Записаться на слот
+                </a>
+                <a href="{{ url_for('buy_subscription') }}" class="btn btn-primary btn-lg fw-bold shadow-sm">
+                    <i class="bi bi-ticket-perforated"></i> Купить абонемент
+                </a>
+                {% elif not current_user.is_authenticated %}
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg fw-bold">
+                    Войти для записи
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-secondary btn-sm">
+                    Зарегистрироваться
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="border-top pt-3">
+                <h6 class="fw-bold mb-2 small text-uppercase text-muted">Тарифы абонементов:</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2 d-flex justify-content-between">
+                        <span>4 занятия (мини):</span>
+                        <strong>{{ int(club.price_per_lesson * 4) }} ₽</strong>
+                    </li>
+                    <li class="mb-2 d-flex justify-content-between">
+                        <span>8 занятий (скидка 5%):</span>
+                        <strong>{{ int(club.price_per_lesson * 8 * 0.95) }} ₽</strong>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <span>16 занятий (скидка 10%):</span>
+                        <strong>{{ int(club.price_per_lesson * 16 * 0.90) }} ₽</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

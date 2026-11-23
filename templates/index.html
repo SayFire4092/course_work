@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — Детский развивающий центр «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<!-- Главный баннер (Hero) -->
+<div class="p-5 mb-5 rounded-4 hero-section text-center shadow">
+    <div class="container py-3">
+        <span class="badge bg-light text-primary px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
+            <i class="bi bi-shield-check"></i> Защищенная информационная система 2026 года
+        </span>
+        <h1 class="hero-title text-white">Развиваем интеллект и таланты детей в безопасности</h1>
+        <p class="hero-subtitle text-white mx-auto">
+            Кружки робототехники, керамики, живописи и шахмат для детей от 4 до 14 лет. 
+            Учет абонементов, прозрачное расписание и галерея поделок с контролем доступа к фотографиям детей.
+        </p>
+        <div class="d-flex justify-content-center gap-3 mt-4">
+            <a href="{{ url_for('clubs') }}" class="btn btn-warning btn-lg px-4 fw-bold shadow">
+                <i class="bi bi-puzzle-fill"></i> Каталог кружков
+            </a>
+            <a href="{{ url_for('crafts_gallery') }}" class="btn btn-outline-light btn-lg px-4 shadow">
+                <i class="bi bi-palette-fill"></i> Галерея поделок
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Преимущества и спецификация ИБ -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 p-4 border-0 shadow-sm text-center">
+            <div class="display-6 text-primary mb-3"><i class="bi bi-lock-fill"></i></div>
+            <h5 class="fw-bold">Защита контактов (152-ФЗ)</h5>
+            <p class="text-muted small">
+                Телефоны и персональные данные родителей хранятся в БД в зашифрованном виде (Fernet AES-128-CBC) и маскируются в интерфейсе.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-4 border-0 shadow-sm text-center">
+            <div class="display-6 text-success mb-3"><i class="bi bi-camera-fill"></i></div>
+            <h5 class="fw-bold">Приватность фото детей</h5>
+            <p class="text-muted small">
+                Запрещена прямая раздача фотографий. Доступ к фото и поделкам строго разграничен по ролям (Anti-IDOR) и согласию родителей.
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-4 border-0 shadow-sm text-center">
+            <div class="display-6 text-warning mb-3"><i class="bi bi-stopwatch-fill"></i></div>
+            <h5 class="fw-bold">Сессии 5 минут и аудит</h5>
+            <p class="text-muted small">
+                Токены авторизации контролируются в БД с автоматическим завершением через 300 секунд неактивности и возможностью отзыва.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Популярные кружки -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark mb-0"><i class="bi bi-fire text-danger"></i> Популярные направления</h3>
+    <a href="{{ url_for('clubs') }}" class="btn btn-outline-primary btn-sm">Все кружки &rarr;</a>
+</div>
+
+<div class="row g-4 mb-5">
+    {% for club in featured_clubs %}
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 card-hover border-0 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <span class="badge bg-primary-subtle text-primary mb-2 align-self-start">{{ club.category }}</span>
+                <h5 class="card-title fw-bold">{{ club.name }}</h5>
+                <p class="card-text text-muted small flex-grow-1">{{ club.description[:110] }}...</p>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                    <div>
+                        <small class="text-muted d-block">Возраст: {{ club.age_range }}</small>
+                        <span class="fw-bold text-dark">{{ int(club.price_per_lesson) }} ₽ / зан.</span>
+                    </div>
+                    <a href="{{ url_for('club_detail', club_id=club.id) }}" class="btn btn-sm btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Галерея поделок (недавние публичные работы) -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-0"><i class="bi bi-palette text-primary"></i> Детская галерея поделок</h3>
+        <small class="text-muted">Работы опубликованы с письменного согласия родителей</small>
+    </div>
+    <a href="{{ url_for('crafts_gallery') }}" class="btn btn-outline-primary btn-sm">Вся выставка &rarr;</a>
+</div>
+
+<div class="row g-4 mb-5">
+    {% for craft in recent_crafts %}
+    <div class="col-md-4 col-lg-2">
+        <div class="card h-100 border-0 shadow-sm card-hover">
+            <img src="{{ url_for('serve_craft_media', craft_id=craft.id) }}" class="card-img-top craft-card-img" alt="{{ craft.title }}">
+            <div class="card-body p-2 text-center">
+                <h6 class="card-title fw-bold text-truncate mb-1">{{ craft.title }}</h6>
+                <small class="text-muted d-block text-truncate">{{ craft.club.name }}</small>
+                <a href="{{ url_for('craft_detail', craft_id=craft.id) }}" class="btn btn-link btn-sm p-0 mt-1">Смотреть</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Отзывы родителей 2026 -->
+<div class="card border-0 bg-white p-4 shadow-sm mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-chat-quote-fill text-warning"></i> Отзывы родителей</h4>
+        <a href="{{ url_for('reviews') }}" class="btn btn-outline-secondary btn-sm">Все отзывы</a>
+    </div>
+    <div class="row g-3">
+        {% for rev in latest_reviews %}
+        <div class="col-md-4">
+            <div class="p-3 rounded-3 bg-light border">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-warning">
+                        {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                    </span>
+                    <small class="text-muted">2026 г.</small>
+                </div>
+                <p class="small text-dark mb-2">«{{ rev.comment[:140] }}...»</p>
+                <small class="text-muted fw-bold d-block">{{ rev.parent.full_name }}</small>
+                <small class="text-muted">{{ rev.club.name }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

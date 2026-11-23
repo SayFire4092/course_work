@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Левая колонка: Профиль и смена пароля -->
+    <div class="col-lg-4">
+        <!-- Карточка пользователя -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <div class="text-center mb-3">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-person-bounding-box"></i></div>
+                <h4 class="fw-bold mb-1">{{ current_user.full_name }}</h4>
+                <p class="text-muted small mb-2">{{ current_user.email }}</p>
+                <span class="badge {% if current_user.role == 'owner' %}badge-role-owner{% elif current_user.role == 'admin' %}badge-role-admin{% elif current_user.role == 'teacher' %}badge-role-teacher{% else %}badge-role-parent{% endif %} px-3 py-1">
+                    Роль: {{ current_user.role }}
+                </span>
+            </div>
+
+            <hr>
+
+            <form method="POST" action="{{ url_for('profile') }}">
+                {{ form.hidden_tag() }}
+                <input type="hidden" name="submit_profile" value="1">
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">ФИО</label>
+                    {{ form.full_name(class="form-control form-control-sm") }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Контактный телефон (152-ФЗ зашифрован)</label>
+                    {{ form.phone(class="form-control form-control-sm") }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Экстренный телефон</label>
+                    {{ form.emergency_phone(class="form-control form-control-sm") }}
+                </div>
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-bold">
+                    <i class="bi bi-save"></i> Обновить контакты
+                </button>
+            </form>
+        </div>
+
+        <!-- Смена пароля -->
+        <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-key-fill text-warning"></i> Смена пароля</h5>
+            <form method="POST" action="{{ url_for('change_password') }}">
+                {{ pwd_form.hidden_tag() }}
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Текущий пароль</label>
+                    {{ pwd_form.current_password(class="form-control form-control-sm") }}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Новый пароль</label>
+                    {{ pwd_form.new_password(class="form-control form-control-sm") }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Подтверждение</label>
+                    {{ pwd_form.confirm_password(class="form-control form-control-sm") }}
+                </div>
+                <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">
+                    <i class="bi bi-arrow-repeat"></i> Изменить пароль
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Правая колонка: Дети, абонементы и занятия -->
+    <div class="col-lg-8">
+        {% if current_user.role == 'parent' %}
+        <!-- Дети родителя -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-emoji-smile text-success"></i> Мои дети</h5>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#addChildCollapse">
+                    <i class="bi bi-plus-circle"></i> Добавить ребенка
+                </button>
+            </div>
+
+            <!-- Форма добавления ребенка (свернута) -->
+            <div class="collapse mb-4" id="addChildCollapse">
+                <div class="p-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3">Карточка нового ребенка</h6>
+                    <form method="POST" action="{{ url_for('add_child') }}" enctype="multipart/form-data">
+                        {{ child_form.hidden_tag() }}
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Имя ребенка *</label>
+                                {{ child_form.first_name(class="form-control form-control-sm") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Дата рождения *</label>
+                                {{ child_form.birth_date(class="form-control form-control-sm", type="date") }}
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Особенности здоровья / увлечения</label>
+                            {{ child_form.notes(class="form-control form-control-sm", rows=2) }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Фотография ребенка (защищенное хранилище Anti-IDOR)</label>
+                            {{ child_form.photo(class="form-control form-control-sm") }}
+                            <small class="text-muted d-block">Фотография не доступна по прямым URL и видна только вам и преподавателям групп.</small>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm fw-bold">
+                            <i class="bi bi-check-lg"></i> Сохранить ребенка
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список детей -->
+            {% if children %}
+            <div class="row g-3">
+                {% for child in children %}
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-3 bg-white d-flex align-items-center gap-3">
+                        {% if child.photo_filename %}
+                        <img src="{{ url_for('serve_child_photo', child_id=child.id) }}" class="child-avatar-img" alt="{{ child.first_name }}">
+                        {% else %}
+                        <div class="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                            <i class="bi bi-person-fill display-6"></i>
+                        </div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1">{{ child.first_name }}</h6>
+                            <small class="text-muted d-block">Д.р.: {{ child.birth_date.strftime('%d.%m.%Y') }}</small>
+                            {% if child.notes %}
+                            <small class="text-muted d-block text-truncate" title="{{ child.notes }}">{{ child.notes }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 bg-light rounded-3">
+                <i class="bi bi-info-circle display-6 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">Вы еще не добавили ни одного ребенка. Нажмите кнопку выше.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Активные абонементы -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-ticket-perforated-fill text-primary"></i> Мои абонементы</h5>
+                <a href="{{ url_for('subscriptions') }}" class="btn btn-outline-primary btn-sm">Купить абонемент</a>
+            </div>
+
+            {% if my_subscriptions %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Кружок</th>
+                            <th>Ребенок</th>
+                            <th>Остаток занятий</th>
+                            <th>Действует до</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in my_subscriptions %}
+                        <tr>
+                            <td class="fw-bold">{{ sub.club.name }}</td>
+                            <td>{{ sub.child.first_name }}</td>
+                            <td>
+                                <span class="badge bg-primary fs-6">{{ sub.remaining_lessons }}</span> из {{ sub.total_lessons }}
+                            </td>
+                            <td>{{ sub.expires_at.strftime('%d.%m.%Y') }}</td>
+                            <td>
+                                <span class="badge bg-success">Активен</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">У вас пока нет активных абонементов. <a href="{{ url_for('subscriptions') }}">Оформить абонемент</a> со скидкой.</p>
+            {% endif %}
+        </div>
+
+        <!-- Ближайшие записи на занятия (2026) -->
+        <div class="card border-0 shadow-sm p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-warning"></i> Запланированные занятия</h5>
+                <a href="{{ url_for('booking') }}" class="btn btn-warning btn-sm text-dark fw-bold">Записаться на занятие</a>
+            </div>
+
+            {% if upcoming_enrollments %}
+            <div class="list-group list-group-flush">
+                {% for en in upcoming_enrollments %}
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1">{{ en.club.name }}</h6>
+                        <small class="text-muted">Ребенок: <strong>{{ en.child.first_name }}</strong> • Дата: {{ en.lesson_date.strftime('%d.%m.%Y в %H:%M') }}</small>
+                    </div>
+                    <span class="badge bg-info text-dark">Запланировано</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">Нет запланированных занятий на ближайшее время.</p>
+            {% endif %}
+        </div>
+
+        {% elif current_user.role == 'teacher' %}
+        <!-- Раздел преподавателя -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-mortarboard text-primary"></i> Мои кружки и секции</h5>
+            {% if taught_clubs %}
+            <div class="row g-3">
+                {% for club in taught_clubs %}
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-3 bg-light">
+                        <h6 class="fw-bold mb-1">{{ club.name }}</h6>
+                        <small class="text-muted d-block">Расписание: {{ club.schedule_info }}</small>
+                        <small class="text-muted d-block">Вместимость: {{ club.max_capacity }} детей</small>
+                        <a href="{{ url_for('club_detail', club_id=club.id) }}" class="btn btn-link btn-sm p-0 mt-2">Страница кружка &rarr;</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">За вами пока не закреплены учебные группы.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
