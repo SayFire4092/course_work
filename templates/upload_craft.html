@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Публикация поделки — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow p-4">
+            <div class="text-center mb-4">
+                <div class="display-6 text-primary mb-2"><i class="bi bi-cloud-upload-fill"></i></div>
+                <h3 class="fw-bold">Добавить работу в галерею</h3>
+                <p class="text-muted small">Загрузите фотографию детской поделки. Описание автоматически санитизируется (Anti-XSS).</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('upload_craft') }}" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.child_id.label.text }} *</label>
+                    {{ form.child_id(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.club_id.label.text }} *</label>
+                    {{ form.club_id(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.title.label.text }} *</label>
+                    {{ form.title(class="form-control", placeholder="Например: Робот-исследователь или Глиняная вазочка") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.description.label.text }}</label>
+                    {{ form.description(class="form-control", rows=3, placeholder="Опишите технику, использованные материалы или впечатления ребенка") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.image.label.text }} *</label>
+                    {{ form.image(class="form-control") }}
+                    <small class="text-muted">Разрешены форматы: JPG, PNG, WEBP.</small>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <div class="form-check form-switch">
+                        {{ form.is_public_consent(class="form-check-input", id="publicConsentCheck") }}
+                        <label class="form-check-label fw-bold small" for="publicConsentCheck">
+                            {{ form.is_public_consent.label.text }}
+                        </label>
+                    </div>
+                    <small class="text-muted d-block mt-1">
+                        Если галочка не установлена, поделка останется приватной и будет доступна только вам и педагогу кружка (защита от несанкционированного доступа).
+                    </small>
+                </div>
+
+                <div class="d-grid mb-3">
+                    {{ form.submit(class="btn btn-primary btn-lg fw-bold") }}
+                </div>
+
+                <div class="text-center">
+                    <a href="{{ url_for('crafts_gallery') }}" class="btn btn-link text-muted">&larr; Вернуться в галерею</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

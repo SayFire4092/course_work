@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Отзывы родителей — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Список отзывов -->
+    <div class="col-lg-7">
+        <h3 class="fw-bold mb-1">Отзывы родителей воспитанников</h3>
+        <p class="text-muted small mb-4">Честные впечатления о занятиях и педагогическом составе центра</p>
+
+        {% if reviews %}
+        <div class="d-flex flex-column gap-3">
+            {% for rev in reviews %}
+            <div class="card border-0 shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-warning">
+                        {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                    </span>
+                    <small class="text-muted"><i class="bi bi-calendar3"></i> {{ rev.created_at.strftime('%d.%m.%2026') }}</small>
+                </div>
+                <p class="text-dark mb-2">{{ rev.comment }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <small class="fw-bold text-dark"><i class="bi bi-person-circle text-primary"></i> {{ rev.parent.full_name }}</small>
+                    <span class="badge bg-light text-secondary border">{{ rev.club.name }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card p-4 text-center border-0 bg-light">
+            <p class="text-muted mb-0">Отзывов пока нет. Будьте первыми!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Форма отправки отзыва -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow p-4 sticky-top" style="top: 90px;">
+            <h4 class="fw-bold mb-2"><i class="bi bi-pencil-square text-primary"></i> Оставить отзыв</h4>
+            <p class="text-muted small mb-3">
+                Все отзывы автоматически очищаются библиотекой bleach (Anti-Stored XSS) перед сохранением в базу.
+            </p>
+
+            {% if current_user.is_authenticated and current_user.role == 'parent' %}
+            <form method="POST" action="{{ url_for('reviews') }}">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">{{ form.club_id.label.text }} *</label>
+                    {{ form.club_id(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">{{ form.rating.label.text }} *</label>
+                    {{ form.rating(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">{{ form.comment.label.text }} *</label>
+                    {{ form.comment(class="form-control", rows=4, placeholder="Поделитесь вашим мнением о кружке и прогрессе ребенка...") }}
+                </div>
+
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-primary fw-bold") }}
+                </div>
+            </form>
+            {% else %}
+            <div class="p-3 bg-light rounded-3 text-center">
+                <p class="text-muted small mb-2">Оставлять отзывы могут только зарегистрированные родители.</p>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm">Войти в систему</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

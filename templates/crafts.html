@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Галерея детских поделок — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Галерея детского творчества</h2>
+        <p class="text-muted small mb-0">Выставка поделок, рисунков и проектов робототехники с защитой приватности детей</p>
+    </div>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('upload_craft') }}" class="btn btn-primary fw-bold">
+        <i class="bi bi-cloud-arrow-up"></i> Опубликовать поделку
+    </a>
+    {% endif %}
+</div>
+
+<!-- Фильтр по кружкам -->
+<div class="mb-4 d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('crafts_gallery') }}" class="btn btn-sm {% if not selected_club_id %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+        Все поделки
+    </a>
+    {% for club in clubs %}
+    <a href="{{ url_for('crafts_gallery', club_id=club.id) }}" class="btn btn-sm {% if selected_club_id == club.id %}btn-primary{% else %}btn-outline-secondary{% endif %} rounded-pill px-3">
+        {{ club.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Сетка поделок -->
+<div class="row g-4">
+    {% for craft in crafts %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm card-hover position-relative">
+            <span class="badge bg-success craft-tag shadow-sm">
+                <i class="bi bi-eye"></i> Открытая выставка
+            </span>
+            <img src="{{ url_for('serve_craft_media', craft_id=craft.id) }}" class="card-img-top craft-card-img" alt="{{ craft.title }}">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title fw-bold mb-1">{{ craft.title }}</h5>
+                <small class="text-muted mb-2"><i class="bi bi-puzzle"></i> {{ craft.club.name }}</small>
+                <p class="card-text text-muted small flex-grow-1">
+                    {{ craft.description if craft.description else 'Авторская работа воспитанника детского развивающего центра.' }}
+                </p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+                    <small class="text-muted"><i class="bi bi-calendar3"></i> 2026 г.</small>
+                    <a href="{{ url_for('craft_detail', craft_id=craft.id) }}" class="btn btn-outline-primary btn-sm">
+                        Подробнее &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <div class="display-6 text-muted mb-2"><i class="bi bi-images"></i></div>
+        <p class="text-muted">В этой категории пока нет опубликованных поделок.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

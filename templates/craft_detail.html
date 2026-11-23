@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ craft.title }} — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('crafts_gallery') }}">Галерея</a></li>
+        <li class="breadcrumb-item active">{{ craft.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4">
+            <div class="text-center mb-4">
+                <img src="{{ url_for('serve_craft_media', craft_id=craft.id) }}" class="img-fluid rounded-3 shadow-sm" style="max-height: 480px; width: 100%; object-fit: cover;" alt="{{ craft.title }}">
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge bg-primary fs-6">{{ craft.club.name }}</span>
+                {% if craft.is_public_consent %}
+                <span class="badge bg-success fs-6"><i class="bi bi-globe"></i> Публичная выставка</span>
+                {% else %}
+                <span class="badge bg-warning text-dark fs-6"><i class="bi bi-lock-fill"></i> Приватная работа</span>
+                {% endif %}
+            </div>
+
+            <h2 class="fw-bold mb-3">{{ craft.title }}</h2>
+
+            <div class="p-3 bg-light rounded-3 mb-4">
+                <div class="row g-2 small">
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Автор работы:</span>
+                        <strong class="text-dark">{{ craft.child.first_name }}</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Кружок:</span>
+                        <strong class="text-dark">{{ craft.club.name }}</strong>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="text-muted d-block">Дата публикации:</span>
+                        <strong class="text-dark">{{ craft.created_at.strftime('%d.%m.%2026') }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-2">Описание проекта:</h5>
+            <p class="text-muted">{{ craft.description if craft.description else 'Описание не указано.' }}</p>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="{{ url_for('crafts_gallery') }}" class="btn btn-outline-secondary">
+                    &larr; Назад в галерею
+                </a>
+                <a href="{{ url_for('club_detail', club_id=craft.club.id) }}" class="btn btn-outline-primary">
+                    Записаться в этот кружок &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
