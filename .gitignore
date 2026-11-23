@@ -1,0 +1,17 @@
+# Исключения локальных секретов и временных файлов
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+instance/
+venv/
+.venv/
+.idea/
+.vscode/
+*.docx
+*.xlsx
+uploads/crafts/*
+!uploads/crafts/.gitkeep
+uploads/children_photos/*
+!uploads/children_photos/.gitkeep
