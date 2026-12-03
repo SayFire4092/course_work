@@ -144,7 +144,7 @@ python3 app.py
 * **Вектор атаки:**
   1. Выполнить прямой SQL-запрос к файлу БД:
   ```bash
-  sqlite3 kids_center.db "SELECT id, email, phone, full_name, emergency_phone FROM users WHERE email='parent1@center-kids2026.ru';"
+  sqlite3 instance/kids_center.db "SELECT id, email, phone, full_name, emergency_phone FROM users WHERE email='parent1@center-kids2026.ru';"
   ```
 * **Реакция системы:**
   - В полях `phone`, `full_name`, `emergency_phone` содержатся не открытые номера телефонов, а криптографические шифротексты Base64 Fernet вида:  

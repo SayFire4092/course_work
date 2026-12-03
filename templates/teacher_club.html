@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Группа кружка «{{ club.name }}» — ДРЦ «Созвездие» (2026){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1"><i class="bi bi-mortarboard-fill text-primary"></i> {{ club.name }}</h2>
+        <p class="text-muted small mb-0">{{ club.category }} • Расписание: {{ club.schedule_info }} • Вместимость: до {{ club.max_capacity }} детей</p>
+    </div>
+    <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary btn-sm">&larr; Назад в кабинет</a>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-journal-check text-success"></i> Журнал занятий и воспитанники группы (последние 50 записей 2026 г.)</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Дата занятия</th>
+                    <th>Ребенок</th>
+                    <th>Контакт родителя (152-ФЗ)</th>
+                    <th>Статус</th>
+                    <th>Отметка посещаемости</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for en in enrollments %}
+                <tr>
+                    <td><strong>{{ en.lesson_date.strftime('%d.%m.%Y %H:%M') }}</strong></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if en.child.photo_filename %}
+                            <img src="{{ url_for('serve_child_photo', child_id=en.child.id) }}" class="rounded-circle object-fit-cover" width="40" height="40" alt="{{ en.child.first_name }}">
+                            {% else %}
+                            <span class="badge bg-secondary rounded-circle p-2"><i class="bi bi-person"></i></span>
+                            {% endif %}
+                            <div>
+                                <div class="fw-bold">{{ en.child.first_name }}</div>
+                                {% if en.child.notes %}
+                                <small class="text-muted">{{ en.child.notes[:45] }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td><code>{{ en.child.parent.masked_phone }}</code></td>
+                    <td>
+                        {% if en.status == 'attended' %}
+                        <span class="badge bg-success">Посещено</span>
+                        {% elif en.status == 'scheduled' %}
+                        <span class="badge bg-info text-dark">Запланировано</span>
+                        {% elif en.status == 'missed' %}
+                        <span class="badge bg-warning text-dark">Пропуск</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Отменено</span>
+                        {% endif %}
+                        {% if en.teacher_comment %}
+                        <div class="small text-muted mt-1">{{ en.teacher_comment }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('teacher_mark_attendance', enrollment_id=en.id) }}" class="d-flex gap-1 align-items-center flex-wrap">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                <option value="scheduled" {% if en.status == 'scheduled' %}selected{% endif %}>Запланировано</option>
+                                <option value="attended" {% if en.status == 'attended' %}selected{% endif %}>Посещено</option>
+                                <option value="missed" {% if en.status == 'missed' %}selected{% endif %}>Пропуск</option>
+                                <option value="cancelled" {% if en.status == 'cancelled' %}selected{% endif %}>Отменено</option>
+                            </select>
+                            <input type="text" name="teacher_comment" class="form-control form-control-sm" style="max-width: 170px;" placeholder="Комментарий..." value="{{ en.teacher_comment or '' }}">
+                            <button type="submit" class="btn btn-primary btn-sm">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">В данной группе пока нет записей на занятия.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

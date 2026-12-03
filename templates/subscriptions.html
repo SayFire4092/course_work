@@ -43,8 +43,8 @@
                         <span class="badge bg-primary fs-6">{{ sub.remaining_lessons }}</span> / {{ sub.total_lessons }}
                     </td>
                     <td>{{ int(sub.price) }} ₽</td>
-                    <td>{{ sub.purchased_at.strftime('%d.%m.%2026') }}</td>
-                    <td>до {{ sub.expires_at.strftime('%d.%m.%2026') }}</td>
+                    <td>{{ sub.purchased_at.strftime('%d.%m.%Y') }}</td>
+                    <td>до {{ sub.expires_at.strftime('%d.%m.%Y') }}</td>
                     <td>
                         {% if sub.is_active and sub.remaining_lessons > 0 %}
                         <span class="badge bg-success">Активен</span>

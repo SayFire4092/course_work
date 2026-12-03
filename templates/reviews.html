@@ -17,7 +17,7 @@
                     <span class="text-warning">
                         {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
                     </span>
-                    <small class="text-muted"><i class="bi bi-calendar3"></i> {{ rev.created_at.strftime('%d.%m.%2026') }}</small>
+                    <small class="text-muted"><i class="bi bi-calendar3"></i> {{ rev.created_at.strftime('%d.%m.%Y') }}</small>
                 </div>
                 <p class="text-dark mb-2">{{ rev.comment }}</p>
                 <div class="d-flex justify-content-between align-items-center pt-2 border-top">

@@ -713,6 +713,64 @@ def booking():
 
 
 # ─────────────────────────────────────────────
+# КАБИНЕТ ПРЕПОДАВАТЕЛЯ: ЖУРНАЛ ГРУППЫ И ПОСЕЩАЕМОСТЬ
+# ─────────────────────────────────────────────
+@app.route('/teacher/clubs/<int:club_id>')
+@login_required
+@roles_required('teacher', 'admin', 'owner')
+def teacher_club_journal(club_id):
+    """Просмотр группы кружка, защищённых фото учеников и отметка посещаемости."""
+    club = Club.query.get_or_404(club_id)
+    if club.teacher_id != current_user.id and not current_user.is_admin:
+        log_audit(
+            current_user.id,
+            'ACCESS_DENIED_TEACHER_CLUB',
+            f"Teacher {current_user.id} attempted access to foreign club #{club_id}"
+        )
+        abort(403)
+
+    enrollments = (
+        Enrollment.query
+        .filter_by(club_id=club.id)
+        .order_by(Enrollment.lesson_date.desc())
+        .limit(50)
+        .all()
+    )
+    return render_template('teacher_club.html', club=club, enrollments=enrollments)
+
+
+@app.route('/teacher/enrollments/<int:enrollment_id>/status', methods=['POST'])
+@login_required
+@roles_required('teacher', 'admin', 'owner')
+def teacher_mark_attendance(enrollment_id):
+    """Отметка посещаемости занятия с санитизацией комментария педагога."""
+    enrollment = Enrollment.query.get_or_404(enrollment_id)
+    if enrollment.club.teacher_id != current_user.id and not current_user.is_admin:
+        abort(403)
+
+    new_status = request.form.get('status', '')
+    if new_status not in ('scheduled', 'attended', 'missed', 'cancelled'):
+        flash('Некорректный статус посещаемости.', 'danger')
+        return redirect(url_for('teacher_club_journal', club_id=enrollment.club_id))
+
+    raw_comment = request.form.get('teacher_comment', '').strip()
+    clean_comment = bleach.clean(raw_comment, tags=[], strip=True) if raw_comment else None
+
+    enrollment.status = new_status
+    if clean_comment is not None:
+        enrollment.teacher_comment = clean_comment
+    db.session.commit()
+
+    log_audit(
+        current_user.id,
+        'ATTENDANCE_UPDATED',
+        f"Enrollment #{enrollment.id} marked as '{new_status}' for club #{enrollment.club_id}"
+    )
+    flash('Статус посещения успешно обновлён.', 'success')
+    return redirect(url_for('teacher_club_journal', club_id=enrollment.club_id))
+
+
+# ─────────────────────────────────────────────
 # ОТЗЫВЫ (REVIEWS) С ЗАЩИТОЙ ОТ STORED XSS
 # ─────────────────────────────────────────────
 @app.route('/reviews', methods=['GET', 'POST'])
@@ -837,6 +895,14 @@ def admin_view_parent_contacts(user_id):
     Каждое обращение фиксируется в аудите ИБ (152-ФЗ).
     """
     parent = User.query.get_or_404(user_id)
+    if not current_user.can_manage_user(parent):
+        log_audit(
+            current_user.id,
+            'UNAUTHORIZED_CONTACT_VIEW',
+            f"Admin {current_user.email} tried viewing contacts of higher/equal user #{parent.id}"
+        )
+        return jsonify({'error': 'Недостаточно прав для просмотра контактов данного пользователя.'}), 403
+
     log_audit(
         current_user.id,
         'VIEW_PARENT_CONTACT_FULL',

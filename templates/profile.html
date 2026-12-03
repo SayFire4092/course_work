@@ -218,7 +218,8 @@
                         <h6 class="fw-bold mb-1">{{ club.name }}</h6>
                         <small class="text-muted d-block">Расписание: {{ club.schedule_info }}</small>
                         <small class="text-muted d-block">Вместимость: {{ club.max_capacity }} детей</small>
-                        <a href="{{ url_for('club_detail', club_id=club.id) }}" class="btn btn-link btn-sm p-0 mt-2">Страница кружка &rarr;</a>
+                        <a href="{{ url_for('club_detail', club_id=club.id) }}" class="btn btn-link btn-sm p-0 mt-2 me-3">Страница кружка &rarr;</a>
+                        <a href="{{ url_for('teacher_club_journal', club_id=club.id) }}" class="btn btn-primary btn-sm mt-2">Журнал и дети группы</a>
                     </div>
                 </div>
                 {% endfor %}

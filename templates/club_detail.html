@@ -91,7 +91,7 @@
                         <span class="text-warning">
                             {% for _ in range(rev.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
                         </span>
-                        <small class="text-muted">{{ rev.created_at.strftime('%d.%m.%2026') }}</small>
+                        <small class="text-muted">{{ rev.created_at.strftime('%d.%m.%Y') }}</small>
                     </div>
                     <p class="mb-1 text-dark">{{ rev.comment }}</p>
                     <small class="text-muted fw-bold">{{ rev.parent.full_name }}</small>
