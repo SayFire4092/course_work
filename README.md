@@ -82,7 +82,8 @@ Safon/Course_work/
 
 ### 1. Клонирование и настройка виртуального окружения
 ```bash
-cd /home/pdvdanya/Agy_Projects/Safon/Course_work
+git clone https://github.com/safon132/course_work.git
+cd course_work
 
 # Создание виртуального окружения (при необходимости)
 python3 -m venv venv
