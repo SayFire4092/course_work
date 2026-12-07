@@ -27,9 +27,9 @@ class User(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False, default='parent')
 
     # Конфиденциальные персональные данные (152-ФЗ) хранятся строго в зашифрованном виде (Fernet)
-    _phone = db.Column('phone', db.String(256))
-    _full_name = db.Column('full_name', db.String(256))
-    _emergency_phone = db.Column('emergency_phone', db.String(256))
+    _phone = db.Column('phone', db.Text)
+    _full_name = db.Column('full_name', db.Text)
+    _emergency_phone = db.Column('emergency_phone', db.Text)
 
     created_at = db.Column(db.DateTime, default=utc_now)
 
@@ -269,7 +269,7 @@ class Payment(db.Model):
     amount = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(20), default='paid')
     # Номер платежной транзакции хранится зашифрованным
-    _transaction_ref = db.Column('transaction_ref', db.String(512))
+    _transaction_ref = db.Column('transaction_ref', db.Text)
     created_at = db.Column(db.DateTime, default=utc_now)
 
     subscription = db.relationship('Subscription', backref=db.backref('payment', uselist=False))

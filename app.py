@@ -26,7 +26,7 @@ from forms import (
     CraftUploadForm, ReviewForm, AdminResetPasswordForm
 )
 
-app = Flask(__name__, instance_path=os.path.join(Config.BASE_DIR, 'instance'))
+app = Flask(__name__)
 app.config.from_object(Config)
 app.jinja_env.globals.update(int=int)
 

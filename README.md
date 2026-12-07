@@ -25,7 +25,7 @@
 
 - **Язык программирования:** Python 3.14
 - **Веб-фреймворк:** Flask 3.1.3
-- **ORM / База данных:** Flask-SQLAlchemy 3.1.1 (поддержка PostgreSQL и SQLite)
+- **ORM / База данных:** Flask-SQLAlchemy 3.1.1 + PostgreSQL (`psycopg2-binary`)
 - **Аутентификация и сессии:** Flask-Login 0.6.3 + кастомный контроллер 5-минутных сессий в БД
 - **Криптография (152-ФЗ):** Cryptography 50.0.2 (Fernet: AES-128-CBC, HMAC-SHA256)
 - **Безопасность форм:** Flask-WTF 1.3.0, WTForms 3.2.2 (Anti-CSRF)
@@ -92,7 +92,12 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Конфигурация переменных окружения
+### 2. Создание БД PostgreSQL и конфигурация окружения
+Создайте пользователя и базу данных в PostgreSQL:
+```bash
+sudo -u postgres psql -c "CREATE USER kids_user WITH PASSWORD 'kids_password';"
+sudo -u postgres psql -c "CREATE DATABASE kids_center_db OWNER kids_user;"
+```
 Скопируйте пример файла конфигурации:
 ```bash
 cp .env.example .env
@@ -127,7 +132,7 @@ python3 app.py
 
 ## 🛡️ Протокол ручного пентестинга (Manual Pentesting Protocol)
 
-Тестирование защищенности системы выполняется вручную (через браузер Chrome DevTools F12, консольные утилиты curl и прямой запрос к БД).
+Тестирование защищенности системы выполняется вручную (через браузер Chrome DevTools F12, консольные утилиты curl и прямой запрос к PostgreSQL).
 
 ### Вектор 1. Проверка защищенности от IDOR к фотографиям детей
 * **Суть уязвимости:** Злоумышленник, зная или перебирая идентификатор ребенка (`child_id`), пытается получить доступ к закрытой фотографии чужого ребенка.
@@ -140,11 +145,11 @@ python3 app.py
   - Прямой доступ к файлу в файловой системе заблокирован.
 
 ### Вектор 2. Проверка защиты базы контактов родителей (152-ФЗ)
-* **Суть уязвимости:** Утечка базы данных PostgreSQL/SQLite не должна приводить к компрометации телефонов и контактов семей.
+* **Суть уязвимости:** Утечка базы данных PostgreSQL не должна приводить к компрометации телефонов и контактов семей.
 * **Вектор атаки:**
-  1. Выполнить прямой SQL-запрос к файлу БД:
+  1. Выполнить прямой SQL-запрос в PostgreSQL:
   ```bash
-  sqlite3 instance/kids_center.db "SELECT id, email, phone, full_name, emergency_phone FROM users WHERE email='parent1@center-kids2026.ru';"
+  PGPASSWORD=kids_password psql -h localhost -U kids_user -d kids_center_db -c "SELECT id, email, phone, full_name, emergency_phone FROM users WHERE email='parent1@center-kids2026.ru';"
   ```
 * **Реакция системы:**
   - В полях `phone`, `full_name`, `emergency_phone` содержатся не открытые номера телефонов, а криптографические шифротексты Base64 Fernet вида:  
