@@ -12,23 +12,29 @@
                 <p class="text-muted small">Все контактные данные шифруются по стандарту 152-ФЗ алгоритмом Fernet (AES-128-CBC)</p>
             </div>
 
-            <form method="POST" action="{{ url_for('register') }}">
+            <form method="POST" action="{{ url_for('register') }}" novalidate>
                 {{ form.hidden_tag() }}
 
                 <div class="mb-3">
                     <label class="form-label fw-bold">{{ form.email.label.text }} <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                        {{ form.email(class="form-control", placeholder="parent@mail.ru") }}
+                        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="parent@mail.ru") }}
                     </div>
+                    {% for err in form.email.errors %}
+                        <div class="invalid-feedback d-block">{{ err }}</div>
+                    {% endfor %}
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label fw-bold">{{ form.full_name.label.text }} <span class="text-danger">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        {{ form.full_name(class="form-control", placeholder="Иванова Анна Сергеевна") }}
+                        {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="Иванова Анна Сергеевна") }}
                     </div>
+                    {% for err in form.full_name.errors %}
+                        <div class="invalid-feedback d-block">{{ err }}</div>
+                    {% endfor %}
                 </div>
 
                 <div class="row g-2 mb-3">
@@ -36,26 +42,38 @@
                         <label class="form-label fw-bold">{{ form.phone.label.text }} <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-telephone"></i></span>
-                            {{ form.phone(class="form-control", placeholder="+7 (999) 000-00-00") }}
+                            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+7 (999) 000-00-00") }}
                         </div>
+                        {% for err in form.phone.errors %}
+                            <div class="invalid-feedback d-block">{{ err }}</div>
+                        {% endfor %}
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">{{ form.emergency_phone.label.text }}</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-telephone-plus"></i></span>
-                            {{ form.emergency_phone(class="form-control", placeholder="+7 (999) 111-11-11") }}
+                            {{ form.emergency_phone(class="form-control" + (" is-invalid" if form.emergency_phone.errors else ""), placeholder="+7 (999) 111-11-11") }}
                         </div>
+                        {% for err in form.emergency_phone.errors %}
+                            <div class="invalid-feedback d-block">{{ err }}</div>
+                        {% endfor %}
                     </div>
                 </div>
 
                 <div class="row g-2 mb-4">
                     <div class="col-md-6">
                         <label class="form-label fw-bold">{{ form.password.label.text }} <span class="text-danger">*</span></label>
-                        {{ form.password(class="form-control", placeholder="Минимум 6 символов") }}
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Мин. 8 символов (A-z и цифры)") }}
+                        {% for err in form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ err }}</div>
+                        {% endfor %}
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">{{ form.confirm_password.label.text }} <span class="text-danger">*</span></label>
-                        {{ form.confirm_password(class="form-control", placeholder="Повтор пароля") }}
+                        {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Повтор пароля") }}
+                        {% for err in form.confirm_password.errors %}
+                            <div class="invalid-feedback d-block">{{ err }}</div>
+                        {% endfor %}
                     </div>
                 </div>
 

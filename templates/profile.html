@@ -25,15 +25,18 @@
 
                 <div class="mb-3">
                     <label class="form-label small fw-bold text-muted">ФИО</label>
-                    {{ form.full_name(class="form-control form-control-sm") }}
+                    {{ form.full_name(class="form-control form-control-sm" + (" is-invalid" if form.full_name.errors else "")) }}
+                    {% for err in form.full_name.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-bold text-muted">Контактный телефон (152-ФЗ зашифрован)</label>
-                    {{ form.phone(class="form-control form-control-sm") }}
+                    {{ form.phone(class="form-control form-control-sm" + (" is-invalid" if form.phone.errors else "")) }}
+                    {% for err in form.phone.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-bold text-muted">Экстренный телефон</label>
-                    {{ form.emergency_phone(class="form-control form-control-sm") }}
+                    {{ form.emergency_phone(class="form-control form-control-sm" + (" is-invalid" if form.emergency_phone.errors else "")) }}
+                    {% for err in form.emergency_phone.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
                 </div>
                 <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-bold">
                     <i class="bi bi-save"></i> Обновить контакты
@@ -48,15 +51,18 @@
                 {{ pwd_form.hidden_tag() }}
                 <div class="mb-2">
                     <label class="form-label small text-muted">Текущий пароль</label>
-                    {{ pwd_form.current_password(class="form-control form-control-sm") }}
+                    {{ pwd_form.current_password(class="form-control form-control-sm" + (" is-invalid" if pwd_form.current_password.errors else "")) }}
+                    {% for err in pwd_form.current_password.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
                 </div>
                 <div class="mb-2">
                     <label class="form-label small text-muted">Новый пароль</label>
-                    {{ pwd_form.new_password(class="form-control form-control-sm") }}
+                    {{ pwd_form.new_password(class="form-control form-control-sm" + (" is-invalid" if pwd_form.new_password.errors else ""), placeholder="Мин. 8 символов (A-z, 0-9)") }}
+                    {% for err in pwd_form.new_password.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
                 </div>
                 <div class="mb-3">
                     <label class="form-label small text-muted">Подтверждение</label>
-                    {{ pwd_form.confirm_password(class="form-control form-control-sm") }}
+                    {{ pwd_form.confirm_password(class="form-control form-control-sm" + (" is-invalid" if pwd_form.confirm_password.errors else "")) }}
+                    {% for err in pwd_form.confirm_password.errors %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
                 </div>
                 <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">
                     <i class="bi bi-arrow-repeat"></i> Изменить пароль
